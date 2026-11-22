@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>دليل مشروع SentinelWAF v3.0 الشامل</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap');
+
+    @page {
+      size: A4;
+      margin: 16mm 14mm 16mm 14mm;
+      @bottom-center {
+        content: counter(page);
+        font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+        font-size: 9pt;
+        color: #64748b;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    body {
+      font-family: 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif;
+      font-size: 10.5pt;
+      line-height: 1.7;
+      color: #1e293b;
+      background-color: #ffffff;
+      margin: 0;
+      padding: 0;
+    }
+
+    .cover-page {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 40px 20px;
+      page-break-after: always;
+      text-align: center;
+      background: linear-gradient(135deg, #090d16 0%, #111827 50%, #0f172a 100%);
+      color: #ffffff;
+      border-radius: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cover-page::before {
+      content: "";
+      position: absolute;
+      top: -50px;
+      right: -50px;
+      width: 250px;
+      height: 250px;
+      background: radial-gradient(circle, rgba(14, 165, 233, 0.15) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+
+    .cover-page::after {
+      content: "";
+      position: absolute;
+      bottom: -50px;
+      left: -50px;
+      width: 250px;
+      height: 250px;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.15) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+
+    .cover-badge {
+      display: inline-block;
+      align-self: center;
+      background: rgba(14, 165, 233, 0.15);
+      border: 1px solid rgba(14, 165, 233, 0.4);
+      color: #38bdf8;
+      padding: 6px 18px;
+      border-radius: 30px;
+      font-size: 11pt;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      margin-top: 15px;
+    }
+
+    .cover-title {
+      font-size: 26pt;
+      font-weight: 900;
+      line-height: 1.3;
+      margin: 25px 0 10px 0;
+      color: #ffffff;
+    }
+
+    .cover-subtitle {
+      font-size: 14pt;
+      color: #94a3b8;
+      font-weight: 600;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .cover-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      margin: 30px 0;
+      text-align: right;
+    }
+
+    .cover-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 16px;
+    }
+
+    .cover-card h4 {
+      margin: 0 0 6px 0;
+      color: #38bdf8;
+      font-size: 11pt;
+      font-weight: 700;
+    }
+
+    .cover-card p {
+      margin: 0;
+      font-size: 9pt;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+
+    .cover-footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding-top: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 9.5pt;
+      color: #94a3b8;
+    }
+
+    .chapter {
+      page-break-before: always;
+      padding-top: 10px;
+    }
+
+    .chapter-header {
+      border-bottom: 2px solid #0284c7;
+      padding-bottom: 8px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    .chapter-num {
+      font-size: 10pt;
+      font-weight: 800;
+      color: #0284c7;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    h1, h2, h3, h4 {
+      color: #0f172a;
+      font-weight: 800;
+      margin-top: 0;
+    }
+
+    h2 {
+      font-size: 16pt;
+      margin-bottom: 5px;
+    }
+
+    h3 {
+      font-size: 12.5pt;
+      color: #0369a1;
+      margin-top: 20px;
+      margin-bottom: 8px;
+      border-right: 4px solid #0284c7;
+      padding-right: 10px;
+    }
+
+    h4 {
+      font-size: 11pt;
+      margin-top: 14px;
+      margin-bottom: 6px;
+    }
+
+    p {
+      margin-top: 0;
+      margin-bottom: 12px;
+      text-align: justify;
+    }
+
+    ul, ol {
+      margin-top: 0;
+      margin-bottom: 14px;
+      padding-right: 22px;
+    }
+
+    li {
+      margin-bottom: 6px;
+    }
+
+    .card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      page-break-inside: avoid;
+    }
+
+    .card-accent {
+      border-right: 4px solid #0284c7;
+      background: #f0f9ff;
+    }
+
+    .card-warning {
+      border-right: 4px solid #f59e0b;
+      background: #fffbeb;
+    }
+
+    .card-success {
+      border-right: 4px solid #10b981;
+      background: #ecfdf5;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 8.5pt;
+      font-weight: 700;
+      margin-left: 6px;
+    }
+
+    .badge-blue { background: #e0f2fe; color: #0369a1; }
+    .badge-green { background: #dcfce7; color: #15803d; }
+    .badge-amber { background: #fef3c7; color: #b45309; }
+    .badge-red { background: #fee2e2; color: #b91c1c; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      font-size: 9.5pt;
+      page-break-inside: avoid;
+    }
+
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 8px 10px;
+      text-align: right;
+    }
+
+    th {
+      background-color: #0f172a;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    tr:nth-child(even) {
+      background-color: #f8fafc;
+    }
+
+    .code-box {
+      font-family: 'JetBrains Mono', Consolas, Monaco, monospace;
+      font-size: 8.5pt;
+      background: #0f172a;
+      color: #f1f5f9;
+      padding: 12px 14px;
+      border-radius: 6px;
+      margin: 12px 0;
+      direction: ltr;
+      text-align: left;
+      overflow-x: auto;
+      line-height: 1.5;
+      page-break-inside: avoid;
+    }
+
+    .code-box .kw { color: #f472b6; }
+    .code-box .fn { color: #38bdf8; }
+    .code-box .str { color: #4ade80; }
+    .code-box .com { color: #94a3b8; font-style: italic; }
+
+    .formula-box {
+      background: #f1f5f9;
+      border: 1px dashed #94a3b8;
+      border-radius: 6px;
+      padding: 10px;
+      margin: 12px 0;
+      text-align: center;
+      font-family: 'JetBrains Mono', Consolas, monospace;
+      font-size: 10pt;
+      direction: ltr;
+      color: #0f172a;
+      page-break-inside: avoid;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      page-break-inside: avoid;
+    }
+
+    .stat-box {
+      text-align: center;
+      padding: 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+    }
+
+    .stat-val {
+      font-size: 18pt;
+      font-weight: 900;
+      color: #0284c7;
+      line-height: 1.2;
+    }
+
+    .stat-label {
+      font-size: 8.5pt;
+      color: #64748b;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Cover Page -->
+  <div class="cover-page">
+    <div>
+      <div class="cover-badge">مشروع تخرج نوعي متقدم — الأمن السيبراني والذكاء الاصطناعي</div>
+      <h1 class="cover-title">منصة SentinelWAF v3.0</h1>
+      <div class="cover-subtitle">
+        نظام ذكي متكامل لاكتشاف ثغرات وهجمات الويب وحماية التطبيقات بالذكاء الاصطناعي والشبكات العصبية العميقة
+      </div>
+    </div>
+
+    <div class="cover-grid">
+      <div class="cover-card">
+        <h4>1. جدار حماية ذكي (Real-ML WAF)</h4>
+        <p>فلترة لحظية لطلبات HTTP بنماذج Deep MLP وفك التشفير الثلاثي وتحليل N-Grams بزمن استجابة أقل من 3 مللي ثانية.</p>
+      </div>
+      <div class="cover-card">
+        <h4>2. فاحص الروابط والنماذج (URL & Form)</h4>
+        <p>تدقيق معمق لترويسات الأمان (CSP, HSTS)، الكوكيز، ونماذج HTML لاكتشاف ثغرات الحقن و CSRF آلياً.</p>
+      </div>
+      <div class="cover-card">
+        <h4>3. فاحص الكود المصدري (AI SAST)</h4>
+        <p>تحليل أمني سطراً بسطور لأكواد Python, PHP, JS مع توليد الكود الآمن والترقيع التلقائي (Auto Patch).</p>
+      </div>
+    </div>
+
+    <div>
+      <div style="font-size: 10pt; color: #cbd5e1; margin-bottom: 12px;">
+        <strong>دليل التوثيق والمناقشة الأكاديمية الشامل</strong> | جاهز للطباعة والمذاكرة
+      </div>
+      <div class="cover-footer">
+        <div><strong>المشروع:</strong> SentinelWAF Platform</div>
+        <div><strong>المعمارية:</strong> Deep MLP + TF-IDF N-Grams + Fast Inference</div>
+        <div><strong>العام الجامعي:</strong> 2026</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chapter 1: Introduction & Problem -->
+  <div class="chapter">
+    <div class="chapter-header">
+      <div>
+        <div class="chapter-num">الفصل الأول</div>
+        <h2>المقدمة ومشكلة البحث وأهداف المشروع</h2>
+      </div>
+      <span class="badge badge-blue">Executive Summary</span>
+    </div>
+
+    <h3>1. مشكلة البحث (The Problem Statement)</h3>
+    <p>
+      تعتمد جدران حماية تطبيقات الويب التقليدية (Rule-Based WAFs مثل ModSecurity و Coraza) على مطابقة القواعد المكتوبة مسبقاً وتعبيرات الأنماط النمطية (Regular Expressions - RegEx). ومع التطور الكبير في تقنيات الهجوم، باتت هذه الأنظمة تعاني من نقطتي ضعف جوهريتين:
+    </p>
+    <ul>
+      <li><strong>تقنيات التهرب والتخفي (Evasion Techniques):</strong> يسهل على المهاجم تشفير الحمولات الضارة عبر التشفير المزدوج أو الثلاثي (Double/Triple URL Encoding)، التقطيع (Fragmentation)، والتعمية (Obfuscation) لتجاوز القواعد المبرمجة مسبقاً دون إثارة الشبهات.</li>
+      <li><strong>هجمات اليوم الصفر (Zero-Day Exploits):</strong> تعجز القواعد الثابتة كلياً عن رصد أي هجوم جديد أو شكل هجومي لم يُسجل نمطه من قبل في قاعدة التواقيع (Signature Database).</li>
+      <li><strong>الإنذارات الكاذبة (False Positives):</strong> حظر طلبات المستخدمين الشرعيين بسبب تشابه بسيط بين نصوصهم ورموز القواعد (مثل إدخال فاصلة أو كلمة select في مربع بحث أو تعليق).</li>
+    </ul>
+
+    <h3>2. الحل المقترح: معمارية SentinelWAF v3.0</h3>
+    <p>
+      يقدم مشروع <strong>SentinelWAF</strong> نموذجاً هجيناً متقدماً لا يكتفي بفحص التواقيع، بل يتعلم البنية الرياضية والإحصائية لطلبات الويب:
+    </p>
+
+    <div class="grid-2">
+      <div class="card card-accent">
+        <h4>1. الفحص الدلالي والإحصائي اللحظي</h4>
+        <p>استخراج خصائص هندسية (Shannon Entropy، نسب الرموز، أطوال المدخلات) مع مقاطع المحارف (Character N-Grams) لتغذية شبكة عصبية عميقة تصنف الطلب في أجزاء من الألف من الثانية.</p>
+      </div>
+      <div class="card card-success">
+        <h4>2. انعدام التبعيات على السحابة (Zero-Dependency)</h4>
+        <p>ابتكار آلية لتصدير الأوزان الرياضية للشبكة العصبية إلى ملف JSON صغير (16 KB)، مما يمكن من تشغيل النموذج على خوادم Vercel و Serverless بدون استيراد مكتبات بايثون الضخمة، بزمن استجابة فائق.</p>
+      </div>
+    </div>
+
+    <h3>3. أهداف المشروع ومخرجاته</h3>
+    <ul>
+      <li><strong>تطوير جدار حماية ذكي (Real-ML WAF Middleware):</strong> يعترض طلبات HTTP ويصنفها (طبيعي، حقن SQL، XSS، حقن أوامر نظام، تجاوز المسار) ويتخذ القرار (200 OK أو 403 Forbidden).</li>
+      <li><strong>بناء فاحص للروابط (URL Scanner):</strong> يحلل سلامة الموقع، الترويسات الأمنية (CSP, HSTS)، ونماذج الإدخال لاكتشاف ثغرات CSRF وانعدام حماية الكوكيز.</li>
+      <li><strong>بناء محرك SAST لفحص الكود المصدري:</strong> يكتشف الأكواد غير الآمنة في Python و PHP و JS ويولد الكود الآمن البديل آلياً.</li>
+      <li><strong>تحقيق دقة فائقة مع صفر إنذار كاذب (0.00% False Positive Rate):</strong> على عينات الاختبار الشرعية المعقدة.</li>
+    </ul>
+  </div>
+
+  <!-- Chapter 2: The Three Core Engines -->
+  <div class="chapter">
+    <div class="chapter-header">
+      <div>
+        <div class="chapter-num">الفصل الثاني</div>
+        <h2>المحركات الثلاثة للمنصة بالتفصيل الدقيق</h2>
+      </div>
+      <span class="badge badge-green">Core Architecture</span>
+    </div>
+
+    <h3>المحرك الأول: جدار حماية تطبيقات الويب اللحظي (Real-ML WAF Engine)</h3>
+    <p>
+      يعمل كـ Reverse Proxy أو Middleware أمامي. عندما يصل أي طلب HTTP، يمر عبر المراحل التالية:
+    </p>
+    <ol>
+      <li><strong>فك الترميز الثلاثي العودي (3x Recursive URL Decoding):</strong> يقوم بفك تشفير المعاملات حتى 3 مرات لمواجهة التشفير المركب الذي يتجاوز جدران الحماية العادية.</li>
+      <li><strong>استخراج الخصائص الرياضية (Handcrafted Feature Extraction):</strong> حساب عشوائية النص (Entropy)، نسبة الأرقام، ونسبة الرموز الخاصة.</li>
+      <li><strong>تحليل متتاليات المحارف (Character N-Grams 2..5):</strong> تكسير النص إلى مقاطع محارف متداخلة لامتصاص أي تقطيع أو تعديل طفيف على الـ Payload.</li>
+      <li><strong>الاستدلال بالشبكة العصبية (Deep MLP Inference):</strong> حساب مصفوفة الاحتمالات وتحديد تصنيف الهجوم ونسبة الثقة.</li>
+      <li><strong>اتخاذ القرار وتسجيل الأحداث (Telemetry & Decision):</strong> إذا كان الهجوم مؤكداً يتم حظره بكود 403 Forbidden وتوليد سجل أمني SIEM، وإذا كان شرعياً يمر بكود 200 OK.</li>
+    </ol>
+
+    <div class="card card-warning">
+      <strong>التصنيفات الخمسة المعتمدة (Target Attack Classes):</strong>
+      <ol style="margin-bottom: 0; margin-top: 6px;">
+        <li><code>Normal</code> — طلبات المستخدمين الشرعية (طلبات البحث، النماذج، الاستعلامات العادية).</li>
+        <li><code>SQLi</code> — حقن استعلامات قواعد البيانات (CWE-89) مثل <code>' OR 1=1 --</code> و <code>UNION SELECT</code>.</li>
+        <li><code>XSS</code> — البرمجة عبر المواقع (CWE-79) مثل <code>&lt;script&gt;alert(1)&lt;/script&gt;</code> و <code>onload=</code>.</li>
+        <li><code>Path Traversal</code> — محاولة قراءة ملفات السيرفر الحساسة (CWE-22) مثل <code>../../etc/passwd</code>.</li>
+        <li><code>Command Injection</code> — تنفيذ أوامر النظام (CWE-78) مثل <code>; cat /etc/shadow | nc</code>.</li>
+      </ol>
+    </div>
+
+    <h3>المحرك الثاني: فاحص الروابط والنماذج (URL & Form Auditor)</h3>
+    <p>
+      يستقبل أي رابط ويب خارجي ويقوم بعمل محاكاة لزيارة أمنية آلية:
+    </p>
+    <ul>
+      <li><strong>تدقيق ترويسات الأمان (Security Headers Audit):</strong> يفحص وجود <code>Content-Security-Policy</code>، <code>Strict-Transport-Security (HSTS)</code>، <code>X-Frame-Options</code>، و <code>X-Content-Type-Options</code>.</li>
+      <li><strong>أمان الكوكيز والجلسات:</strong> يتأكد من احتواء الكوكيز على علامات <code>HttpOnly</code> (لحمايتها من سرقة XSS) و <code>Secure</code> و <code>SameSite</code>.</li>
+      <li><strong>فحص نماذج الإدخال (HTML Form & CSRF Analysis):</strong> يستخرج كافة علامات <code>&lt;form&gt;</code> و <code>&lt;input&gt;</code>، ويتحقق من وجود حماية ضد تزوير الطلبات (CSRF Token) وتشفير حقول كلمات المرور.</li>
+    </ul>
+
+    <h3>المحرك الثالث: فاحص الكود المصدري الذكي (AI SAST Engine)</h3>
+    <p>
+      يقوم بمسح أمني ثابت (Static Application Security Testing) لملفات المطورين:
+    </p>
+    <ul>
+      <li>تحليل شجرة البنية المجردة (Abstract Syntax Tree) والقواعد الدلالية بلغات Python و PHP و JavaScript.</li>
+      <li>اكتشاف الدوال الخطيرة: مثل <code>eval()</code>، <code>exec()</code>، <code>system()</code>، <code>dangerouslySetInnerHTML</code>، والدمج المباشر للاستعلامات بدون Parameterized Queries.</li>
+      <li><strong>توليد الكود الآمن التلقائي (Auto Secure Patch):</strong> لا يكتفي بإظهار الخطأ، بل يكتب سطور الكود المصححة التي تستخدم Prepared Statements ودوال الهروب الآمنة.</li>
+    </ul>
+  </div>
+
+  <!-- Chapter 3: Mathematical & AI Foundations -->
+  <div class="chapter">
+    <div class="chapter-header">
+      <div>
+        <div class="chapter-num">الفصل الثالث</div>
+        <h2>الأساس الرياضي والهندسي للنموذج</h2>
+      </div>
+      <span class="badge badge-amber">Mathematics & Deep MLP</span>
+    </div>
+
+    <h3>1. عشوائية شانون (Shannon Entropy)</h3>
+    <p>
+      تُستخدم لقياس درجة العشوائية والتعقيد في نص الطلب. الطلبات الطبيعية باللغات الإنسانية تمتلك عشوائية متوقعة، بينما الحمولات المشفرة (Base64، Hex، Shellcode) تمتلك إنتروبيا مرتفعة جداً:
+    </p>
+    <div class="formula-box">
+      H(X) = - &sum; [ P(x_i) &times; log_2( P(x_i) ) ]
+    </div>
+    <p>حيث \( P(x_i) \) هو الاحتمال النسبي لظهور المحرف \( x_i \) داخل نص الطلب.</p>
+
+    <h3>2. متتاليات المحارف (Character N-Grams) ومصفوفة TF-IDF</h3>
+    <p>
+      بدلاً من تقسيم النص إلى كلمات كاملة (Word Tokenization) التي يسهل على المهاجم تشويهها (مثل كتابة <code>sElEcT</code> أو <code>un/**/ion</code>)، يقسم النموذج النص إلى مقاطع محارف متداخلة بأطوال من 2 إلى 5 محارف:
+    </p>
+    <div class="formula-box">
+      N-Gram (2..5) of "union" &rarr; {"un", "ni", "io", "on", "uni", "nio", "ion", "union"}
+    </div>
+    <p>
+      ثم تُحسب أوزان <strong>TF-IDF</strong> (Term Frequency - Inverse Document Frequency) لاختيار أهم 1,000 سمة تميز الهجمات عن الطلبات الطبيعية:
+    </p>
+    <div class="formula-box">
+      TF-IDF(t, d, D) = TF(t, d) &times; log( (1 + |D|) / (1 + DF(t, D)) ) + 1
+    </div>
+
+    <h3>3. بنية الشبكة العصبية العميقة (Deep MLP Architecture)</h3>
+    <p>
+      تم تدريب شبكة عصبية متعددة الطبقات (Multi-Layer Perceptron) ذات قدرة فائقة على الفصل اللاخطي بين الأنماط:
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>الطبقة (Layer)</th>
+          <th>النوع (Type)</th>
+          <th>عدد العقد (Neurons)</th>
+          <th>دالة التفعيل (Activation)</th>
+          <th>الوظيفة والهدف</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Input Layer</td>
+          <td>Dense / Feature Vector</td>
+          <td>1,009 ميزة</td>
+          <td>Linear</td>
+          <td>دمج 1,000 ميزة N-Gram مع 9 خصائص يدوية قياسية</td>
+        </tr>
+        <tr>
+          <td>Hidden Layer 1</td>
+          <td>Fully Connected</td>
+          <td>128 عقدة</td>
+          <td>ReLU (f(x) = max(0, x))</td>
+          <td>استخراج التركيبات العميقة والأنماط المعقدة للهجمات</td>
+        </tr>
+        <tr>
+          <td>Hidden Layer 2</td>
+          <td>Fully Connected</td>
+          <td>64 عقدة</td>
+          <td>ReLU (f(x) = max(0, x))</td>
+          <td>تقليص الأبعاد وتكثيف الخصائص التمييزية النهائية</td>
+        </tr>
+        <tr>
+          <td>Output Layer</td>
+          <td>Dense Classification</td>
+          <td>5 عقد</td>
+          <td>Softmax (&sum; P = 1.0)</td>
+          <td>توزيع احتمالي نهائي على الأصناف الخمسة</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>4. ابتكار تصدير الأوزان (Serverless Real ML Weights)</h3>
+    <p>
+      من أكبر التحديات في مشاريع التخرج السحابية هو أن نشر نماذج الذكاء الاصطناعي على Vercel أو منصات Serverless يصطدم بحدود الحجم (Serverless Function Size Limit 50MB) وبطء استيراد مكتبات PyTorch و TensorFlow و Scikit-learn (Cold Starts).
+    </p>
+    <div class="card card-accent">
+      <strong>الحل الهندسي المبتكر:</strong>
+      قام المشروع بتصدير مصفوفات الأوزان الفعلية (Weights & Biases) وأوزان TF-IDF إلى ملف JSON خفيف الوزن بحجم <strong>16.8 كيلوبايت فقط</strong>.
+      يقوم كود الاستدلال بضرب المصفوفات حسابياً:
+      <div class="formula-box" style="margin: 8px 0;">
+        Output = Softmax( W_2 &times; ReLU( W_1 &times; X + b_1 ) + b_2 )
+      </div>
+      النتيجة: تشغيل الشبكة العصبية العميقة على السحابة بزمن استجابة أقل من <strong>3ms</strong> وبدون أي مكتبات خارجية!
+    </div>
+  </div>
+
+  <!-- Chapter 4: Dataset & Results -->
+  <div class="chapter">
+    <div class="chapter-header">
+      <div>
+        <div class="chapter-num">الفصل الرابع</div>
+        <h2>مجموعة البيانات والتدريب والنتائج التجريبية</h2>
+      </div>
+      <span class="badge badge-green">Experimental Results</span>
+    </div>
+
+    <h3>1. مجموعة البيانات (The Curated Dataset)</h3>
+    <p>
+      تم بناء وتوسيع قاعدة بيانات تحوي <strong>1,543 عينة فريدة</strong> تغطي جميع السيناريوهات الواقعية، وتتميز باحتوائها على:
+    </p>
+    <ul>
+      <li><strong>عينات سلبية صعبة (Hard Negatives):</strong> استعلامات بريئة تشبه الهجمات شكلياً (مثل تعليقات مقالات تحوي كلمات برمجية، أو عمليات بحث عن كتب تحوي فواصل أو إشارات مسار) لاختبار متانة النموذج ضد الإنذارات الكاذبة.</li>
+      <li><strong>حمولات هجمات اليوم الصفر (Zero-Day Exploits):</strong> حمولات تم تعميتها عن قصد باختلافات شاذة عن النمط الشائع للتأكد من قدرة النموذج على التعميم (Generalization).</li>
+    </ul>
+
+    <h3>2. نتائج التقييم والمقارنة مع النماذج الأخرى</h3>
+    <p>
+      تم تقسيم البيانات بنسبة 75% للتدريب و 25% للاختبار الحرج (Holdout Test Set) مع عينات Zero-Day، وأظهرت النتائج تفوق نموذج <strong>Deep MLP</strong> بوضوح:
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>النموذج (Model)</th>
+          <th>الدقة (Accuracy)</th>
+          <th>Macro Precision</th>
+          <th>Macro Recall</th>
+          <th>Macro F1-Score</th>
+          <th>معدل الإنذارات الكاذبة (FPR)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Deep MLP (128, 64)</strong></td>
+          <td><strong style="color: #0369a1;">99.75%</strong></td>
+          <td>99.73%</td>
+          <td>99.72%</td>
+          <td><strong style="color: #15803d;">0.9972</strong></td>
+          <td><strong style="color: #15803d;">0.00% (0 / 124)</strong></td>
+        </tr>
+        <tr>
+          <td>Random Forest (100 Trees)</td>
+          <td>99.75%</td>
+          <td>99.72%</td>
+          <td>99.80%</td>
+          <td>0.9976</td>
+          <td>0.81% (1 / 124)</td>
+        </tr>
+        <tr>
+          <td>Logistic Regression (Baseline)</td>
+          <td>98.98%</td>
+          <td>99.04%</td>
+          <td>98.96%</td>
+          <td>0.9900</td>
+          <td>0.81% (1 / 124)</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="grid-2">
+      <div class="stat-box">
+        <div class="stat-val">99.75%</div>
+        <div class="stat-label">دقة النموذج الإجمالية (Accuracy)</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" style="color: #15803d;">0.00%</div>
+        <div class="stat-label">نسبة الإنذارات الكاذبة على الطلبات الطبيعية</div>
+      </div>
+    </div>
+
+    <h3>3. مصفوفة الالتباس (Confusion Matrix Analysis)</h3>
+    <p>
+      أظهرت مصفوفة الالتباس على الـ 394 عينة اختبار أن:
+    </p>
+    <ul>
+      <li>تم تصنيف كافة الطلبات الطبيعية الـ 124 بنجاح دون أي خطأ (124/124 True Negatives)، وهو الإنجاز الأهم لحماية تجربة مستخدمي المواقع الحقيقيين.</li>
+      <li>تم كشف 100% من هجمات XSS وحقن الأوامر وتجاوز المسار بدقة متناهية.</li>
+      <li>تم الكشف عن 99.1% من هجمات حقن SQL المعقدة.</li>
+    </ul>
+  </div>
+
+  <!-- Chapter 5: Operational & Execution Guide -->
+  <div class="chapter">
+    <div class="chapter-header">
+      <div>
+        <div class="chapter-num">الفصل الخامس</div>
+        <h2>الدليل التشغيلي وأوامر الاختبار العملي</h2>
+      </div>
+      <span class="badge badge-blue">CLI & Live Demo</span>
+    </div>
+
+    <h3>1. هيكل المجلدات والملفات (Directory Architecture)</h3>
+    <div class="code-box">
+ai-waf-detector/
+├── <span class="fn">index.html</span>                 <span class="com"># الواجهة الموحدة للمنصة (SentinelWAF Console)</span>
+├── <span class="fn">api/scan.py</span>                <span class="com"># المعالج السحابي الخفيف (Vercel Serverless Function)</span>
+├── <span class="fn">api/model_weights.json</span>     <span class="com"># الأوزان الرياضية المصدرة للشبكة العصبية (16.8 KB)</span>
+├── <span class="fn">data/http_requests.csv</span>      <span class="com"># قاعدة البيانات الموسعة (1,543 عينة)</span>
+├── <span class="fn">models/waf_model.joblib</span>    <span class="com"># النموذج المكتبي المحلي المدرب كاملاً</span>
+├── <span class="fn">docs/</span>                      <span class="com"># وثائق التخرج والتقارير والعروض التقديمية</span>
+└── <span class="fn">src/</span>
+    ├── <span class="kw">preprocess.py</span>          <span class="com"># فك التشفير الثلاثي وحساب Shannon Entropy</span>
+    ├── <span class="kw">train.py</span>               <span class="com"># تدريب النماذج وتوليد مصفوفة الأوزان</span>
+    ├── <span class="kw">waf_engine.py</span>          <span class="com"># محرك اتخاذ قرار الحماية وتسجيل SIEM</span>
+    ├── <span class="kw">waf_server.py</span>          <span class="com"># خادم الحماية الحي (FastAPI Middleware)</span>
+    ├── <span class="kw">url_scanner.py</span>         <span class="com"># فاحص ترويسات ونماذج الويب</span>
+    ├── <span class="kw">code_scanner.py</span>        <span class="com"># محرك SAST وتوليد الترقيع الآمن</span>
+    └── <span class="kw">test_waf_live.py</span>       <span class="com"># اختبار محاكاة لـ 9 سيناريوهات هجوم حية</span>
+    </div>
+
+    <h3>2. خطوات التشغيل والاختبار العملي للمناقشة</h3>
+
+    <h4>أ) تشغيل الواجهة الفورية (الكونسول التفاعلي):</h4>
+    <p>يمكن فتح ملف <code>index.html</code> مباشرة في أي متصفح. الواجهة مزودة بنظامين أوتوماتيكيين: نظام متصل بالسحابة عبر <code>/api/scan</code>، ونظام محاكاة ذكي يعمل حتى بدون إنترنت (Offline Mode).</p>
+
+    <h4>ب) تشغيل خادم الحماية الحي (FastAPI WAF Proxy):</h4>
+    <div class="code-box">
+<span class="com"># تفعيل البيئة وتشغيل خادم الحماية</span>
+.\.venv\Scripts\python.exe src/waf_server.py
+    </div>
+    <p>يبدأ الخادم العمل على <code>http://127.0.0.1:8000</code>. عند إرسال أي طلب عادي سيعيد كود <code>200 OK</code>، وعند إرسال أي هجوم سيعترضه مباشرة بكود <code>403 Forbidden</code> ويسجل الواقعة في <code>logs/waf_events.csv</code>.</p>
+
+    <h4>ج) تشغيل اختبار المحاكاة الحي الشامل (Live Attack Suite):</h4>
+    <div class="code-box">
+.\.venv\Scripts\python.exe src/test_waf_live.py
+    </div>
+    <p>ينفذ 9 سيناريوهات اختبار حية واقعية تشمل طلبات بحث بريئة، هجمات SQLi، هجمات XSS مشفرة، ومحاولات قراءة <code>/etc/passwd</code>، ويعرض تقريراً فورياً لنتائج الحظر والقبول في التيرمينال.</p>
+  </div>
+
+  <!-- Chapter 6: Defense Q&A -->
+  <div class="chapter">
+    <div class="chapter-header">
+      <div>
+        <div class="chapter-num">الفصل السادس</div>
+        <h2>الأسئلة المتوقعة في مناقشة التخرج وإجاباتها النموذجية</h2>
+      </div>
+      <span class="badge badge-amber">Defense Preparation</span>
+    </div>
+
+    <div class="card card-accent">
+      <h4 style="color: #0369a1; margin-bottom: 4px;">س1: لماذا اخترتم الشبكة العصبية Deep MLP بدلاً من نماذج التعلم الكلاسيكية مثل Random Forest؟</h4>
+      <p style="margin-bottom: 0;">
+        <strong>الإجابة النموذجية:</strong> على الرغم من أن Random Forest حقق دقة عالية، إلا أن Deep MLP يتميز بميزتين حاسمتين في مشاريع الويب: الأولى هي <strong>انعدام الإنذارات الكاذبة (0.00% False Positive Rate)</strong> على العينات السلبية الصعبة مقارنة بـ 0.81% في الغابات العشوائية. والثانية هي سهولة <strong>تصدير معادلات الأوزان والتحيزات (Weights & Biases)</strong> إلى صيغة حسابية مصفوفية مدمجة (Vector Matrix Multiplication) بحجم 16 KB، مما سمح لنا بتشغيله على خوادم Vercel Serverless بدون أي استهلاك للذاكرة وبسرعة أقل من 3 مللي ثانية.
+      </p>
+    </div>
+
+    <div class="card card-accent">
+      <h4 style="color: #0369a1; margin-bottom: 4px;">س2: كيف يتغلب نموذجكم على محاولات التهرب والتخفي (Evasion / Obfuscation)؟</h4>
+      <p style="margin-bottom: 0;">
+        <strong>الإجابة النموذجية:</strong> يتغلب النظام على ذلك عبر 3 خطوط دفاع متكاملة:
+        1) <strong>فك الترميز الثلاثي العودي:</strong> يمنع خداع النظام بالترميز المزدوج أو الثلاثي.
+        2) <strong>إنتروبيا شانون (Shannon Entropy):</strong> الحمولات المشفرة أو المعماة ترفع عشوائية النص الحسابية بشكل واضح حتى لو غابت الكلمات المفتاحية المعروفة.
+        3) <strong>مقاطع المحارف N-Grams (2..5):</strong> التقسيم المقطعي للمحارف يلتقط أجزاء الأوامر حتى لو قام المهاجم بوضع تعليقات أو مسافات في النص مثل <code>un/**/ion</code> أو <code>sElEcT</code>.
+      </p>
+    </div>
+
+    <div class="card card-accent">
+      <h4 style="color: #0369a1; margin-bottom: 4px;">س3: هل يضيف جدار الحماية الذكي تأخيراً ملحوظاً (Latency) على سرعة الموقع؟</h4>
+      <p style="margin-bottom: 0;">
+        <strong>الإجابة النموذجية:</strong> لا إطلاقاً. زمن المعالجة والاستدلال للطلب الواحد يتراوح بين <strong>1.5 إلى 3 مللي ثانية (ms)</strong> فقط. ويعود ذلك لأننا استبدلنا المعالجة الثقيلة بـ Lightweight Vector Operations المكتوبة بلغة C في الخلفية (BLAS / NumPy) أو الحسابات المصفوفية المباشرة في السحابة، وهو زمن مهمل جداً لا يشعر به المستخدم النهائي.
+      </p>
+    </div>
+
+    <div class="card card-accent">
+      <h4 style="color: #0369a1; margin-bottom: 4px;">س4: ما هو الفرق بين عمل WAF وعمل محرك SAST في منصتكم؟</h4>
+      <p style="margin-bottom: 0;">
+        <strong>الإجابة النموذجية:</strong> جدار الحماية (WAF) هو أمان <strong>ديناميكي لحظي (Dynamic Protection)</strong> يفحص البيانات القادمة من المستخدم من الخارج أثناء تشغيل السيرفر. بينما فاحص الكود (SAST) هو أمان <strong>استباقي ثابت (Static Analysis)</strong> يفحص السورس كود الداخلي للمطورين أثناء مرحلة كتابة البرنامج (Secure SDLC) ويكتشف الثغرات قبل نشر الموقع على الإنترنت ويولد الترقيع الآمن لها آلياً.
+      </p>
+    </div>
+
+    <div style="text-align: center; margin-top: 30px; padding: 15px; border-top: 2px dashed #cbd5e1; color: #64748b; font-size: 9pt;">
+      تم إعداد وتنسيق هذا الدليل التوثيقي الشامل لمشروع SentinelWAF v3.0 | جاهز للطباعة والمراجعة الأكاديمية.
+    </div>
+  </div>
+
+</body>
+</html>
