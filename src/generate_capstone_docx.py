@@ -250,6 +250,7 @@ def add_styled_table(doc, rows_raw):
             cell = row_cells[c_idx]
             cell.text = ""
             p = cell.paragraphs[0]
+            p.alignment = WD_ALIGN_PARAGRAPH.LEFT
             p.paragraph_format.space_before = Pt(2)
             p.paragraph_format.space_after = Pt(2)
             p.paragraph_format.line_spacing = 1.15
@@ -276,6 +277,7 @@ def add_code_box(doc, lines):
     set_cell_shading(cell, "F1F5F9")
     cell.text = ""
     p = cell.paragraphs[0]
+    p.alignment = WD_ALIGN_PARAGRAPH.LEFT
     p.paragraph_format.space_before = Pt(4)
     p.paragraph_format.space_after = Pt(4)
     p.paragraph_format.line_spacing = 1.15
@@ -382,9 +384,8 @@ def add_front_matter_lists(doc):
     doc.add_page_break()
     h_toc = doc.add_heading("Table of Contents", level=1)
     h_toc.runs[0].font.color.rgb = BURGUNDY
-    p_toc = doc.add_paragraph()
-    r_toc = p_toc.add_run()
-    add_field(r_toc, 'TOC \\o "1-3" \\h \\z \\u')
+    p_toc = doc.add_paragraph("[[INSERT_NATIVE_TOC]]")
+    p_toc.alignment = WD_ALIGN_PARAGRAPH.LEFT
 
     # List of Figures
     doc.add_page_break()
@@ -583,6 +584,12 @@ def convert_md_to_docx(md_path: str, docx_path: str, logo_path: str, fig_paths: 
                 p = doc.add_paragraph()
                 set_rtl_paragraph(p)
                 add_formatted_runs(p, "**" + stripped[4:].strip() + "**", base_size=14, base_color=BURGUNDY, rtl=True)
+            elif stripped.startswith("### Table "):
+                p = doc.add_paragraph()
+                p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                p.paragraph_format.space_before = Pt(8)
+                p.paragraph_format.space_after = Pt(3)
+                add_formatted_runs(p, "**" + stripped[4:].strip() + "**", base_size=10, base_color=NAVY)
             else:
                 h = doc.add_heading(stripped[4:].strip(), level=3)
                 h.paragraph_format.space_before = Pt(8)
